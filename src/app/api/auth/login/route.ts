@@ -35,6 +35,13 @@ export async function POST(req: NextRequest) {
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) return invalid();
 
+  if (!user.isActive) {
+    return NextResponse.json(
+      { error: 'This account has been deactivated. Contact the administrator.' },
+      { status: 403 }
+    );
+  }
+
   const token = await createSessionToken({ userId: user.id, role: user.role });
 
   const res = NextResponse.json({ userId: user.id, role: user.role });

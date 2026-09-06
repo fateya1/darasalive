@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Library, Users, BadgeCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import UploadTabs from '@/components/UploadTabs';
@@ -47,14 +48,22 @@ export default async function AdminPage() {
           <p className="font-display text-3xl mt-4">{materialsCount}</p>
           <p className="text-sm text-ink/50 mt-1">Materials — notes, exams, schemes uploaded</p>
         </div>
-        <div className="relative bg-chalk border border-board/10 rounded-lg p-6 pt-7 overflow-hidden">
+        <Link
+          href="/admin/users"
+          className="relative bg-chalk border border-board/10 rounded-lg p-6 pt-7 overflow-hidden hover:border-sage transition-colors group"
+        >
           <span className="absolute top-0 left-0 right-0 h-1.5 bg-sage" />
           <div className="w-12 h-12 rounded-full flex items-center justify-center bg-sage">
             <Users className="w-6 h-6 text-white" strokeWidth={1.75} />
           </div>
           <p className="font-display text-3xl mt-4">{usersCount}</p>
-          <p className="text-sm text-ink/50 mt-1">Users — students and teachers registered</p>
-        </div>
+          <p className="text-sm text-ink/50 mt-1">
+            Users — students and teachers registered
+          </p>
+          <p className="text-xs text-sage mt-2 group-hover:underline">
+            Manage subscribers →
+          </p>
+        </Link>
         <div className="relative bg-chalk border border-board/10 rounded-lg p-6 pt-7 overflow-hidden">
           <span className="absolute top-0 left-0 right-0 h-1.5 bg-gold" />
           <div className="w-12 h-12 rounded-full flex items-center justify-center bg-gold">

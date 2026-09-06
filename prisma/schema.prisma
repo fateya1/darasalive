@@ -78,6 +78,7 @@ model User {
   phone         String         @unique
   passwordHash  String
   role          Role           @default(STUDENT)
+  isActive      Boolean        @default(true)
   subscriptions Subscription[]
   resetTokens   PasswordResetToken[]
   createdAt     DateTime       @default(now())
