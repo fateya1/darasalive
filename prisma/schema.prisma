@@ -60,7 +60,10 @@ model Material {
   year          String?
   uploadedAt    DateTime    @default(now())
 
+  mockLabel     String?     // Free-text area label for Mocks, e.g. "Kabras North"
+
   @@index([subjectId, contentTypeId])
+  @@index([mockLabel])
 }
 
 // ---------- Users, auth & subscriptions ----------

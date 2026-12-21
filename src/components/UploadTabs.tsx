@@ -24,11 +24,13 @@ interface EducationLevelOption {
 export default function UploadTabs({
   subjects,
   contentTypes,
-  educationLevels
+  educationLevels,
+  mockLabels
 }: {
   subjects: Subject[];
   contentTypes: ContentType[];
   educationLevels: EducationLevelOption[];
+  mockLabels: string[];
 }) {
   const [tab, setTab] = useState<'single' | 'bulk'>('single');
 
@@ -54,9 +56,17 @@ export default function UploadTabs({
       </div>
 
       {tab === 'single' ? (
-        <MaterialUploadForm subjects={subjects} contentTypes={contentTypes} />
+        <MaterialUploadForm
+          subjects={subjects}
+          contentTypes={contentTypes}
+          mockLabels={mockLabels}
+        />
       ) : (
-        <BulkUploadForm educationLevels={educationLevels} contentTypes={contentTypes} />
+        <BulkUploadForm
+          educationLevels={educationLevels}
+          contentTypes={contentTypes}
+          mockLabels={mockLabels}
+        />
       )}
     </div>
   );

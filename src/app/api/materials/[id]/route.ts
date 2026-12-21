@@ -2,6 +2,30 @@ import { NextRequest, NextResponse } from 'next/server';
 import { del } from '@vercel/blob';
 import { db } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { canonicalMockLabel } from '@/lib/mockLabelsServer';
+
+// PATCH /api/materials/[id]
+// Body: { mockLabel: string | null } — lets an admin tag (or re-tag) a
+// mock's label after upload, e.g. for mocks uploaded before labels existed.
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = await getSessionUser();
+  if (!session || session.role !== 'ADMIN') {
+    return NextResponse.json({ error: 'Not authorized' }, { status: 401 });
+  }
+
+  const { mockLabel } = await req.json();
+  const label = await canonicalMockLabel(mockLabel);
+
+  const material = await db.material.update({
+    where: { id: params.id },
+    data: { mockLabel: label }
+  });
+
+  return NextResponse.json({ id: material.id, mockLabel: material.mockLabel });
+}
 
 // DELETE /api/materials/[id]
 export async function DELETE(

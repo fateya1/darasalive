@@ -29,15 +29,18 @@ interface SubjectOption {
 
 export default function BulkUploadForm({
   educationLevels,
-  contentTypes
+  contentTypes,
+  mockLabels
 }: {
   educationLevels: EducationLevelOption[];
   contentTypes: ContentTypeOption[];
+  mockLabels: string[];
 }) {
   const [levelId, setLevelId] = useState(educationLevels[0]?.id ?? '');
   const [contentTypeId, setContentTypeId] = useState(contentTypes[0]?.id ?? '');
   const [term, setTerm] = useState('');
   const [year, setYear] = useState('');
+  const [mockLabel, setMockLabel] = useState('');
   const [file, setFile] = useState<File | null>(null);
 
   const [phase, setPhase] = useState<
@@ -48,6 +51,8 @@ export default function BulkUploadForm({
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [savedCount, setSavedCount] = useState(0);
+
+  const isMocks = contentTypes.find((ct) => ct.id === contentTypeId)?.name === 'Mocks';
 
   async function handleUploadAndProcess() {
     setError(null);
@@ -126,7 +131,8 @@ export default function BulkUploadForm({
           fileUrl: it.fileUrl,
           fileType: it.fileType,
           term: term || null,
-          year: year || null
+          year: year || null,
+          mockLabel: isMocks ? mockLabel.trim() || null : null
         }))
       })
     });
@@ -285,6 +291,30 @@ export default function BulkUploadForm({
           />
         </div>
       </div>
+
+      {isMocks && (
+        <div>
+          <label className="text-sm text-ink/60" htmlFor="bulk-mock-label">
+            Mock label (e.g. Kabras North, Kakamega East)
+          </label>
+          <input
+            id="bulk-mock-label"
+            list="bulk-mock-label-options"
+            value={mockLabel}
+            onChange={(e) => setMockLabel(e.target.value)}
+            placeholder="Type a label, or pick one already in use"
+            className="w-full border-b border-ink/20 py-2 bg-transparent focus:border-gold outline-none"
+          />
+          <datalist id="bulk-mock-label-options">
+            {mockLabels.map((l) => (
+              <option key={l} value={l} />
+            ))}
+          </datalist>
+          <p className="text-xs text-ink/40 mt-1">
+            Mocks with the same label are grouped together under Browse mocks.
+          </p>
+        </div>
+      )}
 
       <div>
         <label className="text-sm text-ink/60" htmlFor="zip-file">

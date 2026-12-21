@@ -43,6 +43,9 @@ export default function MobileMenu({ user }: { user: NavUser | null }) {
           <Link href="/browse" onClick={() => setOpen(false)}>
             Browse by type
           </Link>
+          <Link href="/mocks" onClick={() => setOpen(false)}>
+            Browse mocks
+          </Link>
 
           {user ? (
             <>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { canonicalMockLabel } from '@/lib/mockLabelsServer';
 
 const itemSchema = z.object({
   subjectId: z.string().min(1),
@@ -10,7 +11,8 @@ const itemSchema = z.object({
   fileUrl: z.string().min(1),
   fileType: z.enum(['pdf', 'docx']),
   term: z.string().optional().nullable(),
-  year: z.string().optional().nullable()
+  year: z.string().optional().nullable(),
+  mockLabel: z.string().optional().nullable()
 });
 
 const schema = z.object({ items: z.array(itemSchema).min(1) });
@@ -32,6 +34,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Resolve each distinct label once (a batch normally shares a single label).
+  const labelCache = new Map<string, string | null>();
+  for (const item of parsed.data.items) {
+    const raw = item.mockLabel ?? '';
+    if (!labelCache.has(raw)) labelCache.set(raw, await canonicalMockLabel(raw));
+  }
+
   const created = await db.$transaction(
     parsed.data.items.map((item) =>
       db.material.create({
@@ -42,7 +51,8 @@ export async function POST(req: NextRequest) {
           fileUrl: item.fileUrl,
           fileType: item.fileType,
           term: item.term || null,
-          year: item.year || null
+          year: item.year || null,
+          mockLabel: labelCache.get(item.mockLabel ?? '') ?? null
         }
       })
     )

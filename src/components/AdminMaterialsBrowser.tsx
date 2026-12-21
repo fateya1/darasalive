@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import DeleteMaterialButton from './DeleteMaterialButton';
+import MaterialLabelInput from './MaterialLabelInput';
 
 interface AdminMaterialItem {
   id: string;
@@ -10,12 +11,15 @@ interface AdminMaterialItem {
   year: string | null;
   subjectName: string;
   contentTypeName: string;
+  mockLabel: string | null;
 }
 
 export default function AdminMaterialsBrowser({
-  materials
+  materials,
+  mockLabels
 }: {
   materials: AdminMaterialItem[];
+  mockLabels: string[];
 }) {
   const [query, setQuery] = useState('');
   const [contentType, setContentType] = useState('all');
@@ -39,6 +43,11 @@ export default function AdminMaterialsBrowser({
 
   return (
     <div>
+      <datalist id="mock-label-options">
+        {mockLabels.map((l) => (
+          <option key={l} value={l} />
+        ))}
+      </datalist>
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <input
           type="text"
@@ -76,6 +85,13 @@ export default function AdminMaterialsBrowser({
                 </p>
               </div>
               <div className="flex items-center gap-4">
+                {m.contentTypeName === 'Mocks' && (
+                  <MaterialLabelInput
+                    key={`${m.id}-${m.mockLabel ?? ''}`}
+                    materialId={m.id}
+                    label={m.mockLabel}
+                  />
+                )}
                 <a
                   href={`/api/materials/${m.id}/download`}
                   className="border-b border-ink/40 hover:border-gold"

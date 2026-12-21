@@ -34,6 +34,16 @@ export default async function AdminPage() {
     })
   ]);
 
+  // Labels already in use on mocks (e.g. "Kabras North") — fed to the upload
+  // forms and the inline editors so admins pick the same spelling every time.
+  const mockLabelRows = await db.material.findMany({
+    where: { contentType: { name: 'Mocks' }, mockLabel: { not: null } },
+    select: { mockLabel: true },
+    distinct: ['mockLabel'],
+    orderBy: { mockLabel: 'asc' }
+  });
+  const mockLabels = mockLabelRows.map((r) => r.mockLabel as string);
+
   return (
     <main className="max-w-6xl mx-auto px-6 md:px-12 py-16">
       <h1 className="font-display text-3xl mb-2">Admin</h1>
@@ -99,6 +109,7 @@ export default async function AdminPage() {
         </p>
       ) : (
         <UploadTabs
+          mockLabels={mockLabels}
           subjects={subjects}
           contentTypes={contentTypes}
           educationLevels={educationLevels.map((lvl) => ({
@@ -117,13 +128,15 @@ export default async function AdminPage() {
         <p className="text-sm text-ink/60">Nothing uploaded yet.</p>
       ) : (
         <AdminMaterialsBrowser
+          mockLabels={mockLabels}
           materials={materials.map((m) => ({
             id: m.id,
             title: m.title,
             term: m.term,
             year: m.year,
             subjectName: m.subject.name,
-            contentTypeName: m.contentType.name
+            contentTypeName: m.contentType.name,
+            mockLabel: m.mockLabel
           }))}
         />
       )}

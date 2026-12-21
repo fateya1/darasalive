@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { canonicalMockLabel } from '@/lib/mockLabelsServer';
 
 // GET /api/materials?subjectId=...&contentTypeId=...
 // Phase 2: add a subscription-status check before returning fileUrl —
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest) {
   }
 
   const data = await req.json();
+
+  data.mockLabel = await canonicalMockLabel(data.mockLabel);
 
   const material = await db.material.create({ data });
 
